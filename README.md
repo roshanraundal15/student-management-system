@@ -1,6 +1,6 @@
 # Student Management System
 
-A full-stack web application for managing student records — built as a technical assessment for the Junior Full Stack Developer position. Supports adding, editing, viewing, searching, filtering, and deleting students, with photo uploads and an auto-generated unique admission number for each record.
+A full-stack web application for managing student records, built as a technical assessment. Supports adding, editing, viewing, searching, filtering, and deleting students, with photo uploads and an auto-generated unique admission number for each record.
 
 ## Tech stack
 
@@ -30,7 +30,7 @@ student-management-system/
 │   ├── .env.example             Environment variable template
 │   └── package.json
 ├── database/
-│   └── schema.sql               Table definitions and indexes
+│   └── schema.sql               Empty placeholder; the SQL is in Step 2 below
 ├── src/                       React frontend (project root)
 │   ├── api/studentApi.ts        Axios API client
 │   ├── components/sms/           Student Management UI components
@@ -90,11 +90,37 @@ CREATE DATABASE student_swift_admin;
 \c student_swift_admin
 ```
 
-Now run the schema file to create the tables. Exit `psql` first with `\q`, then from the project root run:
+Still inside `psql`, create the tables:
 
-```bash
-psql -U postgres -d student_swift_admin -f database/schema.sql
+```sql
+CREATE TABLE students (
+  id SERIAL PRIMARY KEY,
+  admission_no VARCHAR(20) UNIQUE NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  mobile VARCHAR(10) NOT NULL,
+  course VARCHAR(100) NOT NULL,
+  year INTEGER NOT NULL CHECK (year BETWEEN 1 AND 6),
+  dob DATE NOT NULL,
+  gender VARCHAR(10) NOT NULL,
+  address TEXT NOT NULL,
+  photo_url VARCHAR(255),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_students_course ON students (course);
+
+CREATE TABLE activity_logs (
+  id SERIAL PRIMARY KEY,
+  student_id INTEGER REFERENCES students (id) ON DELETE SET NULL,
+  admission_no VARCHAR(20),
+  action VARCHAR(20) NOT NULL,
+  performed_at TIMESTAMP DEFAULT NOW()
+);
 ```
+
+Exit with `\q`.
 
 Verify the tables were created:
 
@@ -258,13 +284,13 @@ Base URL: `http://localhost:5000`
     {
       "id": 1,
       "admission_no": "ADM20260001",
-      "name": "Roshan Raundal",
-      "email": "rdraundal15@gmail.com",
-      "mobile": "8828095273",
+      "name": "Asha Patil",
+      "email": "asha.patil@example.com",
+      "mobile": "9000000000",
       "course": "B.E. Computer Science",
       "year": 4,
-      "dob": "2003-05-12",
-      "gender": "Male",
+      "dob": "2004-01-15",
+      "gender": "Female",
       "address": "Thane, Maharashtra",
       "photo_url": "/uploads/1718900000-123456789.jpg",
       "created_at": "2026-06-19T10:00:00.000Z",
@@ -331,6 +357,7 @@ Indexes: `email`, `course`, `admission_no`
 
 - Uploaded photos are stored on local disk (`backend/uploads/`). This works for local development but will not persist data across redeploys on most free-tier hosting platforms — a production deployment would move this to a service like Cloudinary or S3.
 - No authentication/login system was included, as it was not part of the assessment requirements.
+- Admission numbers are based on the current student count, so adding a student after deleting one can produce a number that is already taken.
 
 ## Author
 
